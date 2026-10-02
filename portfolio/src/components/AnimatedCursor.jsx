@@ -116,11 +116,11 @@ export default function AnimatedCursor() {
     <>
       <div
         ref={outerRef}
-        className="pointer-events-none fixed left-0 top-0 z-[90] h-10 w-10 rounded-full border border-yellow-300/60 bg-yellow-300/8 mix-blend-screen transition-[opacity,border-color,background-color] duration-300"
+        className="pointer-events-none fixed left-0 top-0 z-[90] h-10 w-10 rounded-full border border-yellow-400/60 bg-yellow-400/10 mix-blend-screen transition-[opacity,border-color,background-color] duration-300"
       />
       <div
         ref={innerRef}
-        className="pointer-events-none fixed left-0 top-0 z-[91] h-1.5 w-1.5 rounded-full bg-yellow-300 shadow-[0_0_6px_rgba(250,204,21,0.4)] transition-opacity duration-200"
+        className="pointer-events-none fixed left-0 top-0 z-[91] h-1.5 w-1.5 rounded-full bg-yellow-400 shadow-[0_0_6px_rgba(250,204,21,0.4)] transition-opacity duration-200"
       />
     </>
   );

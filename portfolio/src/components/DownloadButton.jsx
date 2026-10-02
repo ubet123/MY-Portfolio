@@ -6,10 +6,10 @@ const DownloadButton = ({ href, download }) => {
     <a
       href={href}
       download={download}
-      className="inline-flex items-center gap-2 rounded-xl border border-yellow-300/40 bg-yellow-300 px-5 py-3 font-heading text-sm font-bold text-black transition-all duration-300 hover:scale-[1.02] hover:bg-yellow-200 hover:shadow-[0_0_18px_rgba(250,204,21,0.18)]"
+      className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-yellow-400/[0.12] px-5 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-yellow-400 transition-colors duration-300 hover:bg-yellow-400 hover:text-black"
     >
-      Resume
-      <FiDownload className="text-lg" />
+      Download Resume
+      <FiDownload className="text-base transition-transform duration-300 group-hover:translate-y-0.5" />
     </a>
   );
 };

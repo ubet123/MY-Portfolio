@@ -7,9 +7,10 @@ export default {
   theme: {
     extend: {
       fontFamily: {
+        display: ['Syne', 'sans-serif'],
         heading: ['Space Grotesk', 'sans-serif'],
         body: ['Inter', 'sans-serif'],
-        accent: ['Syne', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       animation: {
         scaleUp: 'scaleUp 0.3s ease-in-out',

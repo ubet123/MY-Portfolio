@@ -10,12 +10,17 @@ app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 
 // MongoDB Connection
-mongoose.connect(process.env.MONGO_URL)
+// Fail fast instead of hanging when the cluster is slow or unreachable.
+mongoose.connect(process.env.MONGO_URL, {
+  serverSelectionTimeoutMS: 10000,
+  socketTimeoutMS: 45000,
+  maxPoolSize: 10,
+})
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
 const db = mongoose.connection;
-db.on('error', console.error.bind(console, 'connection error:'));
+db.on('error', (err) => console.error('connection error:', err.message));
 db.once('open', () => console.log('Connected to MongoDB'));
 
 // Schema and Model
@@ -29,6 +34,17 @@ const contactSchema = new mongoose.Schema({
 const Contact = mongoose.model('Contact', contactSchema);
 
 // Routes
+// Cheap liveness probe — deliberately does not touch Mongo, so it answers
+// instantly and is safe to poll from an uptime monitor to keep the free
+// instance from spinning down.
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: Math.round(process.uptime()),
+    db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+  });
+});
+
 app.post('/contact', async (req, res) => {
   try {
     const { name, email, message } = req.body;
