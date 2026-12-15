@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import profileImage from '../assets/myprof_linkedin1.png';
-import internshipCertPDF from '../assets/Internship certificate - Serene Clement Dmello.pdf';
-import DownloadButton from './DownloadButton';
 import SectionHeading from './SectionHeading';
 import scrollToSection from '../utils/scrollToSection';
 
@@ -369,17 +367,9 @@ const About = () => {
                       </span>
                     </div>
 
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-body text-sm text-gray-500">
-                        {experience.company} · {experience.location}
-                      </p>
-                      <DownloadButton
-                        href={internshipCertPDF}
-                        download="Internship_Certificate_Serene_Dmello.pdf"
-                        label="Download Certificate"
-                        fullWidth={false}
-                      />
-                    </div>
+                    <p className="mt-2 font-body text-sm text-gray-500">
+                      {experience.company} · {experience.location}
+                    </p>
 
                     <div className="mt-6 flex flex-wrap gap-2">
                       {experience.stack.map((t) => (
