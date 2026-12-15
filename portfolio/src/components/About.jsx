@@ -1,52 +1,65 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion as Motion, useReducedMotion } from 'framer-motion';
 import profileImage from '../assets/myprof_linkedin1.png';
+import internshipCertPDF from '../assets/Internship certificate - Serene Clement Dmello.pdf';
+import DownloadButton from './DownloadButton';
 import SectionHeading from './SectionHeading';
+import scrollToSection from '../utils/scrollToSection';
 
 /* ─── Skill icons ─── */
 const skillIcons = {
   'C++': 'https://cdn-icons-png.flaticon.com/128/6132/6132222.png',
   'JavaScript': 'https://cdn-icons-png.flaticon.com/128/5968/5968292.png',
-  'TypeScript': 'https://cdn.simpleicons.org/typescript/3178C6',
+  'SQL':'https://cdn-icons-png.flaticon.com/128/4248/4248443.png',
   'React.js': 'https://cdn-icons-png.flaticon.com/128/15772/15772797.png',
   'Redux': 'https://cdn.simpleicons.org/redux/764ABC',
   'HTML': 'https://cdn-icons-png.flaticon.com/128/5968/5968267.png',
   'CSS': 'https://cdn-icons-png.flaticon.com/128/5968/5968242.png',
   'Tailwind CSS': 'https://img.icons8.com/?size=48&id=CIAZz2CYc6Kc&format=png',
   'Zustand': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfvZGKzE-EdY23PZe5h6-6ele0MYB73WhcGhhpZ6tE2IOk57X2dG1wYW3H&s=10',
+  'MUI Charts': 'https://images.seeklogo.com/logo-png/44/1/mui-logo-png_seeklogo-440988.png',
+  'xterm.js': 'https://cdn-icons-png.flaticon.com/128/7560/7560719.png',
   'Node.js': 'https://cdn-icons-png.flaticon.com/128/15484/15484303.png',
   'Express.js': 'https://cdn-icons-png.flaticon.com/128/5968/5968322.png',
   'REST APIs': 'https://cdn-icons-png.flaticon.com/128/17335/17335208.png',
   'JWT Authentication': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/4/jwt-icon-138bxvrhijus263d2f2wur.png/jwt-icon-aqjx58uyj3lrxtborzgyg.png?_a=DATAiZAAZAA0',
   'Socket.IO': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/2/socket.io-vtiqggzua1cqzpc603m6j8.png/socket.io-szic8qj6mzlufm30sd14p.png?_a=DATAiZAAZAA0',
+  'WebSockets': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/WebSocket_colored_logo.svg/1280px-WebSocket_colored_logo.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail',
   'MongoDB': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/4/mongodb-icon-qfb2w72fsgmue21n54x2ar.png/mongodb-icon-tzouctvl9mlat5c2vx39sg.png?_a=DATAiZAAZAA0',
-  'MySQL': 'https://cdn-icons-png.flaticon.com/128/4248/4248443.png',
+  'MySQL': 'https://assets.streamlinehq.com/image/private/w_50,h_50,ar_1/f_auto/v1/icons/4/mysql-wd863ki0q0cppbdr51doxj.png/mysql-mhkhxk9ooufjda6kae2pb9.png?_a=DATAiZAAZAA0',
   'PostgreSQL': 'https://cdn-icons-png.flaticon.com/128/5968/5968342.png',
   'Git': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/3/git-icon-8q586zkd4wh37xs9in39sb.png/git-icon-ua1ejgt0kyhuc1lw1amdph.png?_a=DATAiZAAZAA0',
   'Docker': 'https://cdn.simpleicons.org/docker/2496ED',
   'GitHub': 'https://cdn-icons-png.flaticon.com/128/733/733553.png',
   'Postman': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/2/postman-icon-vis2s6mumso1l99r2sl4i.png/postman-icon-r1svcbhv3fhqh0e0dscfr.png?_a=DATAiZAAZAA0',
+  'Axios': 'https://cdn.simpleicons.org/axios/5A29E4',
+  'Vite': 'https://cdn.simpleicons.org/vite/646CFF',
   'Vercel': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/5/vercel-icon-1e44161oavq1mzuypoj9i7.png/vercel-icon-orebx5wd0vr5kk8w161dla.png?_a=DATAiZAAZAA0',
   'Render': 'https://zonalogo.com/assets/render-logo-png-svg.webp',
   'MongoDB Atlas': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/4/mongodb-icon-qfb2w72fsgmue21n54x2ar.png/mongodb-icon-tzouctvl9mlat5c2vx39sg.png?_a=DATAiZAAZAA0',
   'Cloudinary': 'https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/1/cloudinary-icon-ug0qqy8ms6ozyzy6cntbll.png/cloudinary-icon-hz05evx1htrghud89kpab4.png?_a=DATAiZAAZAA0',
+  'Data Structures & Algorithms': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7NvFZDyeQQ6uobgbuTkECV1PZJMcZ0FpPK0bQIJRBKg&s=10',
+  'OOP': 'https://cdn-icons-png.magnific.com/256/4248/4248245.png?semt=ais_white_label',
+  'OS': 'https://cdn-icons-png.flaticon.com/512/2172/2172894.png',
+  'DBMS': 'https://cdn-icons-png.magnific.com/256/2906/2906274.png?semt=ais_white_label',
+  'Computer Networks': 'https://cdn-icons-png.flaticon.com/512/1086/1086644.png',
 };
 
 const skillCategories = [
   {
     label: 'Programming Languages',
     color: '#facc15',
-    skills: ['C++', 'JavaScript'],
+    skills: ['C++', 'JavaScript', 'SQL'],
   },
   {
     label: 'Frontend',
     color: '#3ECF8E',
-    skills: ['React.js', 'Redux', 'TypeScript', 'HTML', 'CSS', 'Tailwind CSS', 'Zustand'],
+    skills: ['React.js', 'Redux', 'HTML', 'CSS', 'Tailwind CSS', 'Zustand', 'MUI Charts', 'xterm.js'],
   },
   {
     label: 'Backend',
     color: '#8E7CFF',
-    skills: ['Node.js', 'Express.js', 'REST APIs', 'JWT Authentication', 'Socket.IO'],
+    skills: ['Node.js', 'Express.js', 'REST APIs', 'JWT Authentication', 'Socket.IO', 'WebSockets'],
   },
   {
     label: 'Databases',
@@ -56,39 +69,44 @@ const skillCategories = [
   {
     label: 'Tools',
     color: '#66D9E8',
-    skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Vercel', 'Render', 'MongoDB Atlas', 'Cloudinary'],
+    skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Axios', 'Vite', 'Vercel', 'Render', 'MongoDB Atlas', 'Cloudinary'],
+  },
+  {
+    label: 'CS Fundamentals',
+    color: '#F59E0B',
+    skills: ['Data Structures & Algorithms', 'OOP', 'OS', 'DBMS', 'Computer Networks'],
   },
 ];
 
 const experience = {
   role: 'Frontend Developer Intern',
   company: 'Daten & Wissen Pvt. Ltd.',
-  location: 'Mumbai',
-  period: 'June 2026 – Present',
-  stack: ['React', 'Redux', 'Tailwind', 'Node.js', 'Express', 'Django', 'MongoDB', 'Docker'],
+  location: 'Bhayandar (W), Mumbai',
+  period: 'June 2026 – November 2026',
+  stack: ['React', 'Redux', 'Tailwind', 'Node.js', 'Express', 'Django', 'MongoDB', 'WebSockets', 'Docker'],
   groups: [
     {
-      label: 'Frontend & API',
+      label: 'Master-Slave Architecture',
       points: [
-        'Shipped five admin tabs — Groups, Consumers, Permissions, Dashboard, and Audit Logs — with full CRUD, live API integration, and consumer-to-endpoint permission mapping with configurable rate limits and expiry.',
-        'Built a configurable alert-dispatch system across REST, SOAP, and GraphQL with two-way token auth: frontend config UI, backend dispatcher, and a self-built test server that validated all three protocols end-to-end.',
-        'Stored third-party credentials encrypted behind an LRU cache — hit/miss check before decrypt, invalidated on update and delete.',
+        'Architected the Master-Slave frontend and integration layer (xterm.js/WebSocket SSH terminal, provisioning wizard, 5-metric live dashboard), eliminating manual node setup and enabling rolling container updates across distributed nodes.',
       ],
     },
     {
-      label: 'Attendance module',
+      label: 'Attendance Management & Reporting',
       points: [
-        'Owned the Scheduling and Dashboard screens — schedule validation, conflict detection, and skip-day handling for recurring schedules.',
-        'Rebuilt the dashboard on six integrated endpoints with infinite-scroll pagination, debounced autocomplete, and bounding-box overlays on alert images.',
-        'Fixed backend attendance-rate logic for skipped days and reworked session grouping by person, zone, and schedule; shipped end-to-end as a production Add-on.',
+        'Developed Attendance Management (Scheduling, Dashboard, Reporting) across 6+ GET endpoints, using infinite scroll for large datasets, bounding-box overlays for visual verification, and automated PDF/HTML email reporting.',
       ],
     },
     {
-      label: 'Node infrastructure',
+      label: 'Registration Policies & RBAC',
       points: [
-        'Built a browser-based SSH terminal (xterm.js + WebSockets) with encrypted credentials, and automated node provisioning end to end — hardware config → cloud API → remote install → dependency checks → health check → live status.',
-        'Added token-authenticated node heartbeats and a system-metrics API (CPU, GPU, temperature, bandwidth, memory) for live monitoring.',
-        'Validated load balancing and Docker/RabbitMQ frame processing across real multi-node Ubuntu deployments.',
+        'Delivered the User Registration Policies add-on and a custom RBAC permissions matrix, offloading camera sync to background threads to prevent UI blocking and enforcing role-hierarchy guards against unauthorized privilege changes.',
+      ],
+    },
+    {
+      label: 'Admin API Console & Dispatch',
+      points: [
+        'Engineered a 5-tab Admin API Console and REST/SOAP/GraphQL dispatch module, eliminating re-render lag on a 500-endpoint selector and redundant credential decryption via caching, while resolving core platform HLS seeking and permission-scoping issues.',
       ],
     },
   ],
@@ -98,12 +116,12 @@ const education = [
   {
     institution: 'Fr. Conceicao Rodrigues College of Engineering',
     degree: 'B.E. - Computer Engineering',
-    period: '2023-Current',
+    period: '2023–2027',
     gradeLabel: 'CGPA',
     gradeValue: '9.22',
   },
   {
-    institution: 'Vidyavardhinis Annasaheb Vartak College',
+    institution: "Vidyavardhini's Annasaheb Vartak College",
     degree: 'Junior College - Science - HSC',
     period: '2021-2023',
     gradeLabel: 'HSC',
@@ -122,7 +140,34 @@ const tabs = ['skills', 'experience', 'education'];
 
 const About = () => {
   const [activeTab, setActiveTab] = useState('skills');
+  const [failedIcons, setFailedIcons] = useState({});
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash.replace('#', '').toLowerCase();
+      if (tabs.includes(hash)) {
+        setActiveTab(hash);
+        window.requestAnimationFrame(() => scrollToSection(null, 'about-tabs'));
+      }
+    };
+
+    const handleOpenTab = (event) => {
+      const targetTab = event.detail;
+      if (tabs.includes(targetTab)) {
+        setActiveTab(targetTab);
+        window.requestAnimationFrame(() => scrollToSection(null, 'about-tabs'));
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    window.addEventListener('portfolio:open-about-tab', handleOpenTab);
+    return () => {
+      window.removeEventListener('hashchange', syncFromHash);
+      window.removeEventListener('portfolio:open-about-tab', handleOpenTab);
+    };
+  }, []);
 
   const panelMotion = {
     initial: reduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 },
@@ -201,25 +246,24 @@ const About = () => {
           >
             <div className="surface flex h-full flex-col justify-center p-7 md:p-10">
               <p className="font-body text-base leading-relaxed text-gray-300 md:text-lg">
-                I am a <span className="font-semibold text-yellow-400">MERN stack developer</span> currently pursuing
-                <span className="font-semibold text-yellow-400"> B.E. in Computer Engineering</span> at
-                <span className="font-semibold text-yellow-400"> Fr. CRCE</span>, with strong full-stack foundations and
-                deeper frontend focus.
+                I am a <span className="font-semibold text-yellow-400">Computer Engineering</span> student at{' '}
+                <span className="font-semibold text-yellow-400">Fr. CRCE, Mumbai</span>, building full-stack web apps
+                with a focus on clean frontend engineering.
               </p>
               <p className="mt-5 font-body text-base leading-relaxed text-gray-300 md:text-lg">
-                I have worked across <span className="font-semibold text-yellow-400">React</span>,
-                <span className="font-semibold text-yellow-400"> Node.js</span>,
-                <span className="font-semibold text-yellow-400"> Express</span>, and
-                <span className="font-semibold text-yellow-400"> MongoDB</span> to build complete web applications, while
-                specializing in scalable, responsive interfaces using
-                <span className="font-semibold text-yellow-400"> React</span>,
-                <span className="font-semibold text-yellow-400"> TypeScript</span>,
-                <span className="font-semibold text-yellow-400"> JavaScript</span>, and
-                <span className="font-semibold text-yellow-400"> Tailwind CSS</span>.
+                I have hands-on experience working on production React dashboards, real-time WebSocket features, API
+                consoles, and RBAC workflows. Across industry work and personal builds, I use{' '}
+                <span className="font-semibold text-yellow-400">React</span>,{' '}
+                <span className="font-semibold text-yellow-400">JavaScript</span>,{' '}
+                <span className="font-semibold text-yellow-400">Node.js</span>,{' '}
+                <span className="font-semibold text-yellow-400">Express</span>,{' '}
+                <span className="font-semibold text-yellow-400">MongoDB</span>, and{' '}
+                <span className="font-semibold text-yellow-400">SQL</span> to ship end-to-end products, ranging from AI
+                workflow apps like SkyAgent to full-stack platforms like OrgFlow and BharatSecure.
               </p>
               <p className="mt-5 font-body text-base leading-relaxed text-gray-300 md:text-lg">
-                I enjoy translating product ideas into clean UX with reliable engineering, and I am eager to contribute to
-                teams that value thoughtful design and maintainable code.
+                I like turning ideas into fast, straightforward interfaces backed by clean architecture, and I enjoy
+                working with teams that care about shipping reliable software.
               </p>
             </div>
           </Motion.div>
@@ -227,6 +271,7 @@ const About = () => {
 
         {/* Skills / Experience / Education */}
         <Motion.div
+          id="about-tabs"
           className="mt-16"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -289,8 +334,14 @@ const About = () => {
                             className="group flex items-center gap-3 rounded-2xl bg-white/[0.035] py-2 pl-2 pr-4 transition-colors duration-300 hover:bg-white/[0.08]"
                           >
                             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.06]">
-                              {skillIcons[skill] ? (
-                                <img src={skillIcons[skill]} alt="" className="h-4 w-4" loading="lazy" />
+                              {skillIcons[skill] && !failedIcons[skill] ? (
+                                <img
+                                  src={skillIcons[skill]}
+                                  alt=""
+                                  className="h-4 w-4"
+                                  loading="lazy"
+                                  onError={() => setFailedIcons((prev) => ({ ...prev, [skill]: true }))}
+                                />
                               ) : (
                                 <span className="font-mono text-xs font-semibold text-gray-500">{skill.charAt(0)}</span>
                               )}
@@ -312,15 +363,23 @@ const About = () => {
                   <div className="surface p-7 md:p-9">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
                       <h4 className="font-display text-xl font-bold text-white md:text-2xl">{experience.role}</h4>
-                      <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-green-400">
-                        <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+                      <span className="inline-flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-yellow-400">
+                        <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
                         {experience.period}
                       </span>
                     </div>
 
-                    <p className="mt-2 font-body text-sm text-gray-500">
-                      {experience.company} · {experience.location}
-                    </p>
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+                      <p className="font-body text-sm text-gray-500">
+                        {experience.company} · {experience.location}
+                      </p>
+                      <DownloadButton
+                        href={internshipCertPDF}
+                        download="Internship_Certificate_Serene_Dmello.pdf"
+                        label="Download Certificate"
+                        fullWidth={false}
+                      />
+                    </div>
 
                     <div className="mt-6 flex flex-wrap gap-2">
                       {experience.stack.map((t) => (

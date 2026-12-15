@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import { FaGithub, FaLinkedin, FaPhoneAlt } from 'react-icons/fa';
+import { FiCheck, FiCopy } from 'react-icons/fi';
 import { MdOutlineEmail } from 'react-icons/md';
-import resumePDF from '../assets/SereneDmello_Resume_New.pdf';
+import resumePDF from '../assets/SereneDmello_Resume.pdf';
 import DownloadButton from './DownloadButton';
 import SectionHeading from './SectionHeading';
 import { flushOutbox, queueSubmission, warmUpApi } from '../utils/contactDelivery';
 
 // Keeps the confirmation feeling like real work rather than an instant, fake-looking reply.
 const MIN_CONFIRM_MS = 700;
+const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -19,8 +21,15 @@ const Contact = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [emailError, setEmailError] = useState('');
+  const [emailCopied, setEmailCopied] = useState(false);
 
   const sectionRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  }, []);
 
   // Warm the API on load, and retry anything a previous visit could not deliver.
   useEffect(() => {
@@ -50,15 +59,32 @@ const Contact = () => {
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((previous) => ({ ...previous, [name]: value }));
+    if (name === 'email' && emailError) {
+      setEmailError('');
+    }
+  };
+
+  const handleEmailBlur = () => {
+    const trimmed = formData.email.trim();
+    if (trimmed && !EMAIL_REGEX.test(trimmed)) {
+      setEmailError('Please enter a valid email address.');
+    }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const trimmedEmail = formData.email.trim();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setEmailError('Please enter a valid email address.');
+      return;
+    }
+
+    setEmailError('');
     setIsSubmitting(true);
     setIsSubmitted(false);
 
     // Delivery is handed off in the background — the visitor never waits on it.
-    queueSubmission({ ...formData });
+    queueSubmission({ ...formData, email: trimmedEmail });
 
     await new Promise((resolve) => setTimeout(resolve, MIN_CONFIRM_MS));
 
@@ -67,16 +93,56 @@ const Contact = () => {
     setIsSubmitted(true);
   };
 
+  const handleCopyEmail = async () => {
+    const email = 'dmelloserene08@gmail.com';
+    let copied = false;
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch {
+        // Fallback below for non-secure origins (e.g. http://192.168.x.x)
+      }
+    }
+
+    if (!copied) {
+      const textarea = document.createElement('textarea');
+      textarea.value = email;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, email.length);
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (copied) {
+      setEmailCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setEmailCopied(false), 2000);
+    }
+  };
+
   const details = [
     {
       label: 'Email',
       value: 'dmelloserene08@gmail.com',
       href: 'mailto:dmelloserene08@gmail.com',
       icon: <MdOutlineEmail className="text-base" />,
+      copyable: true,
     },
     {
       label: 'Phone',
       value: '9309271710',
+      href: 'tel:+919309271710',
       icon: <FaPhoneAlt className="text-sm" />,
     },
   ];
@@ -120,36 +186,44 @@ const Contact = () => {
               <h3 className="font-display text-lg font-bold text-white">Contact information</h3>
 
               <div className="mt-7 space-y-6">
-                {details.map((item) => {
-                  const content = (
-                    <>
-                      <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-yellow-400 transition-colors duration-300 group-hover:bg-yellow-400/10">
-                        {item.icon}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="eyebrow block">{item.label}</span>
-                        <span className="mt-1.5 block break-all font-body text-sm text-white transition-colors duration-300 group-hover:text-yellow-400">
-                          {item.value}
-                        </span>
-                      </span>
-                    </>
-                  );
-
-                  return item.href ? (
-                    <a key={item.label} href={item.href} className="group flex items-center gap-4">
-                      {content}
+                {details.map((item) => (
+                  <div key={item.label} className="flex items-center gap-4">
+                    <a
+                      href={item.href}
+                      aria-label={item.label}
+                      className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.05] text-yellow-400 transition-colors duration-300 hover:bg-yellow-400/10"
+                    >
+                      {item.icon}
                     </a>
-                  ) : (
-                    <div key={item.label} className="group flex items-center gap-4">
-                      {content}
+                    <div className="min-w-0">
+                      <span className="eyebrow block">{item.label}</span>
+                      <div className="mt-1.5 flex items-center gap-1.5">
+                        <a
+                          href={item.href}
+                          className="break-all font-body text-sm text-white transition-colors duration-300 hover:text-yellow-400"
+                        >
+                          {item.value}
+                        </a>
+                        {item.copyable && (
+                          <button
+                            type="button"
+                            onClick={handleCopyEmail}
+                            aria-label={emailCopied ? 'Email copied' : 'Copy email address'}
+                            title={emailCopied ? 'Copied!' : 'Copy email'}
+                            className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-gray-400 transition-colors duration-300 hover:bg-yellow-400/15 hover:text-yellow-400"
+                          >
+                            {emailCopied ? <FiCheck className="text-[11px] text-green-400" /> : <FiCopy className="text-[11px]" />}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
 
                 <div className="hairline" />
 
                 <div>
-                  <span className="eyebrow block">Social media</span>
+                  <span className="eyebrow block">Socials</span>
                   <div className="mt-3 flex items-center gap-2.5">
                     <a
                       href="https://github.com/ubet123"
@@ -161,7 +235,7 @@ const Contact = () => {
                       <FaGithub className="text-base" />
                     </a>
                     <a
-                      href="https://www.linkedin.com/in/serene-dmello-572605344/"
+                      href="https://www.linkedin.com/in/serene-dmello/"
                       target="_blank"
                       rel="noreferrer"
                       aria-label="LinkedIn"
@@ -174,7 +248,7 @@ const Contact = () => {
 
                 <div className="hairline" />
 
-                <DownloadButton href={resumePDF} download="SereneDmello_Resume" />
+                <DownloadButton href={resumePDF} download="SereneDmello_Resume.pdf" />
               </div>
             </div>
           </Motion.aside>
@@ -216,10 +290,18 @@ const Contact = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleChange}
+                    onBlur={handleEmailBlur}
                     required
-                    className="field"
+                    aria-invalid={Boolean(emailError)}
+                    aria-describedby={emailError ? 'email-error' : undefined}
+                    className={`field ${emailError ? 'ring-1 ring-red-400/70' : ''}`}
                     placeholder="john@example.com"
                   />
+                  {emailError && (
+                    <p id="email-error" role="alert" className="mt-2 font-body text-xs text-red-400">
+                      {emailError}
+                    </p>
+                  )}
                 </div>
 
                 <div>

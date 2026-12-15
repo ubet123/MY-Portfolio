@@ -8,10 +8,7 @@ const ringSizes = [190, 330, 490, 670, 880, 1100, 1360];
 const Header = () => {
   const reduceMotion = useReducedMotion();
 
-  const meta = [
-    { label: 'Role', value: 'Frontend Developer' },
-    { label: 'Focus', value: 'React · TypeScript · Express.js' },
-  ];
+  const roles = ['Frontend Developer', 'Full-Stack Developer', 'Software Engineer'];
 
   return (
     <section id="header" className="relative overflow-hidden">
@@ -84,6 +81,16 @@ const Header = () => {
                 </svg>
               </a>
               <a
+                href="#experience"
+                onClick={(event) => {
+                  event.preventDefault();
+                  window.dispatchEvent(new CustomEvent('portfolio:open-about-tab', { detail: 'experience' }));
+                }}
+                className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.05] px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white/[0.09] hover:text-yellow-400"
+              >
+                View Experience
+              </a>
+              <a
                 href="#contact"
                 onClick={(event) => scrollToSection(event, 'contact')}
                 className="inline-flex items-center gap-2.5 rounded-full bg-white/[0.05] px-6 py-3.5 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white/[0.09] hover:text-yellow-400"
@@ -109,12 +116,24 @@ const Header = () => {
                   </dd>
                 </div>
 
-                {meta.map((item) => (
-                  <div key={item.label}>
-                    <dt className="eyebrow">{item.label}</dt>
-                    <dd className="mt-2.5 font-body text-sm text-white">{item.value}</dd>
-                  </div>
-                ))}
+                <div>
+                  <dt className="eyebrow">Roles</dt>
+                  <dd className="mt-2.5 flex flex-wrap gap-2">
+                    {roles.map((role) => (
+                      <span
+                        key={role}
+                        className="whitespace-nowrap rounded-full border border-white/[0.08] bg-white/[0.05] px-3 py-1 font-body text-xs text-gray-200"
+                      >
+                        {role}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+
+                <div>
+                  <dt className="eyebrow">Focus</dt>
+                  <dd className="mt-2.5 font-body text-sm text-white">React · JavaScript · Express.js</dd>
+                </div>
 
                 <div>
                   <dt className="eyebrow">Elsewhere</dt>
@@ -129,7 +148,7 @@ const Header = () => {
                       <FaGithub className="text-base" />
                     </a>
                     <a
-                      href="https://www.linkedin.com/in/serene-dmello-572605344/"
+                      href="https://www.linkedin.com/in/serene-dmello/"
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="LinkedIn"

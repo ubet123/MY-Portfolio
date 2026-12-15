@@ -30,7 +30,7 @@ const projectsData = [
     repo: 'https://github.com/Shane-Dias/BrightBuilds',
     color: '#3ECF8E',
     tag: 'Full Stack',
-    tech: ['React', 'Express', 'MongoDB', 'Tailwind'],
+    tech: ['React', 'Express', 'MongoDB', 'JWT', 'Tailwind'],
   },
   {
     id: 3,
@@ -42,7 +42,7 @@ const projectsData = [
     repo: 'https://github.com/ubet123/OrgFlow',
     color: '#8E7CFF',
     tag: 'Full Stack',
-    tech: ['React', 'Node.js', 'MongoDB', 'Zustand'],
+    tech: ['React', 'Node.js', 'MongoDB', 'Socket.IO', 'JWT', 'Zustand'],
   },
   {
     id: 4,
@@ -225,23 +225,36 @@ const Projects = () => {
               aria-modal="true"
               aria-labelledby="project-dialog-title"
               tabIndex={-1}
-              className="surface max-h-[90vh] w-full max-w-4xl overflow-y-auto outline-none"
+              className="surface relative max-h-[90vh] w-full max-w-4xl overflow-y-auto border border-white/15 bg-[#0d0e12] shadow-[0_24px_80px_rgba(0,0,0,0.85)] outline-none"
               onClick={(event) => event.stopPropagation()}
               initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
               transition={{ type: 'spring', stiffness: 400, damping: 32 }}
             >
+              <div className="pointer-events-none sticky top-3 z-20 flex h-0 justify-end pr-3 md:top-4 md:pr-4">
+                <button
+                  type="button"
+                  onClick={() => setActiveProjectId(null)}
+                  aria-label="Close project details"
+                  className="pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0d0e12]/85 text-gray-300 backdrop-blur-md transition-colors duration-200 hover:border-yellow-400/40 hover:bg-yellow-400/15 hover:text-yellow-400"
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2">
                 <div className="relative h-56 overflow-hidden rounded-t-[28px] md:h-full md:rounded-l-[28px] md:rounded-tr-none">
                   <img src={activeProject.image} alt={activeProject.title} className="h-full w-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08090b] via-transparent to-transparent md:bg-gradient-to-r" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0d0e12] via-transparent to-transparent md:bg-gradient-to-l" />
                 </div>
 
                 <div className="p-7 md:p-9">
                   <div className="flex items-center gap-3">
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: activeProject.color }} />
-                    <span className="eyebrow">{activeProject.tag}</span>
+                    <span className="eyebrow text-gray-200">{activeProject.tag}</span>
                   </div>
 
                   <h3
@@ -251,13 +264,13 @@ const Projects = () => {
                     {activeProject.title}
                   </h3>
 
-                  <p className="mt-4 font-body text-base leading-relaxed text-gray-400">{activeProject.description}</p>
+                  <p className="mt-4 font-body text-base leading-relaxed text-gray-300">{activeProject.description}</p>
 
                   <div className="mt-6 flex flex-wrap gap-2">
                     {activeProject.tech.map((t) => (
                       <span
                         key={t}
-                        className="rounded-full bg-white/[0.05] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-400"
+                        className="rounded-full border border-white/[0.08] bg-white/[0.08] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-gray-200"
                       >
                         {t}
                       </span>
@@ -280,18 +293,11 @@ const Projects = () => {
                       href={activeProject.repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white/[0.1] hover:text-yellow-400"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.08] px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white/[0.14] hover:text-yellow-400"
                     >
                       <FaGithub className="text-sm" />
                       View code
                     </a>
-                    <button
-                      type="button"
-                      onClick={() => setActiveProjectId(null)}
-                      className="rounded-full bg-white/[0.06] px-5 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-white transition-colors duration-300 hover:bg-white/[0.1] hover:text-yellow-400"
-                    >
-                      Close
-                    </button>
                   </div>
                 </div>
               </div>
