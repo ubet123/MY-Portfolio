@@ -141,7 +141,7 @@ const Contact = () => {
     },
     {
       label: 'Phone',
-      value: '9309271710',
+      value: '+91 9309271710',
       href: 'tel:+919309271710',
       icon: <FaPhoneAlt className="text-sm" />,
     },
